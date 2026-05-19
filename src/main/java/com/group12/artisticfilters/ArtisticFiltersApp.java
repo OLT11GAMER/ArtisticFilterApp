@@ -35,8 +35,7 @@ public class ArtisticFiltersApp extends JFrame {
         ((JComponent)getContentPane()).setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         getRootPane().setBorder(BorderFactory.createLineBorder(new Color(70, 70, 80), 1));
 
-        // colour scheme (dark professional)
-        Color bg   = new Color(30, 30, 34);
+        Color bg    = new Color(30, 30, 34);
         Color panel = new Color(42, 42, 48);
 
         getContentPane().setBackground(bg);
@@ -77,74 +76,38 @@ public class ArtisticFiltersApp extends JFrame {
     }
 
     // ════════════════════════════════════════════════════════════════════════
-    //  Right-side control sidebar
+    //  Sidebar  –  Open → Geometry → Tone → Colour → Noise → Sharpen → Edges → Artistic → Save
     // ════════════════════════════════════════════════════════════════════════
     private JPanel makeSidebar(Color bg) {
         JPanel sidebar = new JPanel();
         sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
         sidebar.setBackground(bg);
         sidebar.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-        sidebar.setPreferredSize(new Dimension(210, 0));
 
-        // ── File ──────────────────────────────────────────────────────
-        sidebar.add(sectionLabel("📁  File"));
-        sidebar.add(sideBtn("Load Image",        e -> loadImage()));
-        sidebar.add(sideBtn("Save Processed",     e -> saveImage()));
-        sidebar.add(sideBtn("Reset to Original",  e -> resetImage()));
-        sidebar.add(gap());
+        // ── 1. Open ───────────────────────────────────────────────────
+        sidebar.add(primaryBtn("📂  Load Image", e -> loadImage()));
+        sidebar.add(bigGap());
 
-        // ── Colour & Tone ─────────────────────────────────────────────
-        sidebar.add(sectionLabel("🎨  Colour & Tone"));
-        sidebar.add(sideBtn("Grayscale",           e -> apply(ImageProcessor::grayscale)));
-        sidebar.add(sideBtn("Histogram EQ",        e -> apply(ImageProcessor::histogramEqualization)));
-        sidebar.add(sideBtn("Show Histogram",      e -> showHistogram()));
-        sidebar.add(gap());
-
-        // ── Blur / Noise ──────────────────────────────────────────────
-        sidebar.add(sectionLabel("🌫  Blur & Noise"));
-        sidebar.add(sideBtn("Gaussian Blur…",      e -> applyGaussianBlurDialog()));
-        sidebar.add(sideBtn("Median Filter…",      e -> applyMedianDialog()));
-        sidebar.add(gap());
-
-        // ── Sharpening ────────────────────────────────────────────────
-        sidebar.add(sectionLabel("✨  Sharpening"));
-        sidebar.add(sideBtn("Sharpen",             e -> apply(ImageProcessor::sharpen)));
-        sidebar.add(sideBtn("Unsharp Mask…",       e -> applyUnsharpDialog()));
-        sidebar.add(gap());
-
-        // ── Edges ─────────────────────────────────────────────────────
-        sidebar.add(sectionLabel("🔲  Edges"));
-        sidebar.add(sideBtn("Sobel Edges…",        e -> applySobelDialog()));
-        sidebar.add(gap());
-
-        // ── Crop / Transform ──────────────────────────────────────────
+        // ── 2. Crop & Transform ───────────────────────────────────────
         sidebar.add(sectionLabel("✂  Crop & Transform"));
-        JPanel cropPanel = new JPanel(new GridLayout(0, 2, 6, 6));
+        sidebar.add(divider(bg));
+        JPanel cropPanel = new JPanel(new GridLayout(0, 2, 5, 5));
         cropPanel.setOpaque(false);
+        cropPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        cropPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 200));
         cropPanel.add(sideBtnCompact("Center Crop…",    e -> applyCropPercentDialog()));
-        cropPanel.add(sideBtnCompact("Crop by Coords…", e -> applyCropCoordinatesDialog()));
         cropPanel.add(sideBtnCompact("Crop to Square",  e -> apply(ImageProcessor::cropSquare)));
+        cropPanel.add(sideBtnCompact("Crop by Coords…", e -> applyCropCoordinatesDialog()));
         cropPanel.add(sideBtnCompact("Crop to Size…",   e -> applyCropSizeDialog()));
         cropPanel.add(sideBtnCompact("Rotate 90° CW",   e -> apply(ImageProcessor::rotate90)));
         cropPanel.add(sideBtnCompact("Rotate 180°",     e -> apply(ImageProcessor::rotate180)));
-        cropPanel.add(sideBtnCompact("Flip Horizontal", e -> apply(ImageProcessor::flipHorizontal)));
+        cropPanel.add(sideBtnCompact("Flip Horiz.",     e -> apply(ImageProcessor::flipHorizontal)));
         sidebar.add(cropPanel);
-        sidebar.add(gap());
+        sidebar.add(bigGap());
 
-        // ── Artistic ──────────────────────────────────────────────────
-        sidebar.add(sectionLabel("🖌  Artistic Effects"));
-        sidebar.add(sideBtn("Cartoon",             e -> apply(ImageProcessor::cartoon)));
-        sidebar.add(sideBtn("Pencil Sketch",       e -> apply(ImageProcessor::sketch)));
-        sidebar.add(sideBtn("Stylization",         e -> apply(ImageProcessor::stylization)));
-        sidebar.add(gap());
-
-        // ── Adjustment sliders ────────────────────────────────────────
-        JPanel adjustPanel = new JPanel();
-        adjustPanel.setLayout(new BoxLayout(adjustPanel, BoxLayout.Y_AXIS));
-        adjustPanel.setBackground(bg);
-        adjustPanel.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-
-        adjustPanel.add(sectionLabel("⚙  Adjustments"));
+        // ── 3. Tone sliders ───────────────────────────────────────────
+        sidebar.add(sectionLabel("⚙  Tone"));
+        sidebar.add(divider(bg));
         configSlider(brightnessSlider, 50);
         configSlider(contrastSlider, 50);
         brightnessSlider.addChangeListener(e -> {
@@ -155,21 +118,81 @@ public class ArtisticFiltersApp extends JFrame {
             if (!contrastSlider.getValueIsAdjusting())
                 apply(img -> ImageProcessor.contrast(img, contrastSlider.getValue() / 100.0));
         });
-        adjustPanel.add(sliderPanel("Brightness", brightnessSlider, bg));
-        adjustPanel.add(sliderPanel("Contrast",   contrastSlider,   bg));
+        sidebar.add(sliderPanel("Brightness", brightnessSlider, bg));
+        sidebar.add(sliderPanel("Contrast",   contrastSlider,   bg));
+        sidebar.add(bigGap());
 
-        JPanel controlsPanel = new JPanel();
-        controlsPanel.setLayout(new BoxLayout(controlsPanel, BoxLayout.Y_AXIS));
-        controlsPanel.setBackground(bg);
-        controlsPanel.add(sidebar);
-        controlsPanel.add(adjustPanel);
+        // ── 4. Colour ─────────────────────────────────────────────────
+        sidebar.add(sectionLabel("🎨  Colour"));
+        sidebar.add(divider(bg));
+        sidebar.add(sideBtn("Grayscale",       e -> apply(ImageProcessor::grayscale)));
+        sidebar.add(gap());
+        sidebar.add(sideBtn("Histogram EQ",    e -> apply(ImageProcessor::histogramEqualization)));
+        sidebar.add(gap());
+        sidebar.add(sideBtn("Show Histogram",  e -> showHistogram()));
+        sidebar.add(bigGap());
 
-        JScrollPane scroll = new JScrollPane(controlsPanel,
+        // ── 5. Blur & Noise ───────────────────────────────────────────
+        sidebar.add(sectionLabel("🌫  Blur & Noise Reduction"));
+        sidebar.add(divider(bg));
+        sidebar.add(sideBtn("Gaussian Blur…",  e -> applyGaussianBlurDialog()));
+        sidebar.add(gap());
+        sidebar.add(sideBtn("Median Filter…",  e -> applyMedianDialog()));
+        sidebar.add(bigGap());
+
+        // ── 6. Sharpening ─────────────────────────────────────────────
+        sidebar.add(sectionLabel("✨  Sharpening"));
+        sidebar.add(divider(bg));
+        sidebar.add(sideBtn("Sharpen",         e -> apply(ImageProcessor::sharpen)));
+        sidebar.add(gap());
+        sidebar.add(sideBtn("Unsharp Mask…",   e -> applyUnsharpDialog()));
+        sidebar.add(bigGap());
+
+        // ── 7. Edge Detection ─────────────────────────────────────────
+        sidebar.add(sectionLabel("🔲  Edge Detection"));
+        sidebar.add(divider(bg));
+        sidebar.add(sideBtn("Sobel Edges…",    e -> applySobelDialog()));
+        sidebar.add(bigGap());
+
+        // ── 8. Artistic Effects ───────────────────────────────────────
+        JPanel artisticPanel = new JPanel();
+        artisticPanel.setLayout(new BoxLayout(artisticPanel, BoxLayout.Y_AXIS));
+        artisticPanel.setBackground(new Color(44, 32, 65));
+        artisticPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(140, 90, 255), 2),
+            BorderFactory.createEmptyBorder(8, 8, 10, 8)
+        ));
+        artisticPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        artisticPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 160));
+
+        JLabel ah = new JLabel("🖌  Artistic Effects");
+        ah.setFont(new Font("SansSerif", Font.BOLD, 12));
+        ah.setForeground(Color.BLACK);
+        ah.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
+        artisticPanel.add(ah);
+        artisticPanel.add(artisticBtn("🎭  Cartoon",      e -> apply(ImageProcessor::cartoon)));
+        artisticPanel.add(Box.createRigidArea(new Dimension(0, 6)));
+        artisticPanel.add(artisticBtn("✏  Pencil Sketch", e -> apply(ImageProcessor::sketch)));
+        artisticPanel.add(Box.createRigidArea(new Dimension(0, 6)));
+        artisticPanel.add(artisticBtn("🌀  Stylization",  e -> apply(ImageProcessor::stylization)));
+        sidebar.add(artisticPanel);
+        sidebar.add(bigGap());
+
+        // ── 9. Export / Reset ─────────────────────────────────────────
+        sidebar.add(sectionLabel("💾  Export"));
+        sidebar.add(divider(bg));
+        sidebar.add(sideBtn("Save Processed",    e -> saveImage()));
+        sidebar.add(gap());
+        sidebar.add(sideBtn("Reset to Original", e -> resetImage()));
+
+        // Scroll pane
+        JScrollPane scroll = new JScrollPane(sidebar,
             ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
             ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        scroll.setPreferredSize(new Dimension(220, 0));
+        scroll.setPreferredSize(new Dimension(230, 0));
         scroll.setBorder(null);
         scroll.getViewport().setBackground(bg);
+        scroll.getVerticalScrollBar().setUnitIncrement(12);
 
         JPanel wrapper = new JPanel(new BorderLayout());
         wrapper.setBackground(bg);
@@ -213,8 +236,6 @@ public class ArtisticFiltersApp extends JFrame {
     // ════════════════════════════════════════════════════════════════════════
     //  Parameter dialogs
     // ════════════════════════════════════════════════════════════════════════
-
-    /** Gaussian blur – radius & sigma */
     private void applyGaussianBlurDialog() {
         JPanel p = new JPanel(new GridLayout(0, 2, 6, 6));
         JSpinner radiusSpin = new JSpinner(new SpinnerNumberModel(1, 1, 10, 1));
@@ -228,7 +249,6 @@ public class ArtisticFiltersApp extends JFrame {
         }
     }
 
-    /** Median filter – kernel size */
     private void applyMedianDialog() {
         JPanel p = new JPanel(new GridLayout(0, 2, 6, 6));
         JSpinner sizeSpin = new JSpinner(new SpinnerNumberModel(3, 3, 21, 2));
@@ -239,7 +259,6 @@ public class ArtisticFiltersApp extends JFrame {
         }
     }
 
-    /** Unsharp mask – strength, radius, sigma */
     private void applyUnsharpDialog() {
         JPanel p = new JPanel(new GridLayout(0, 2, 6, 6));
         JSpinner strSpin    = new JSpinner(new SpinnerNumberModel(1.5, 0.1, 5.0, 0.1));
@@ -256,7 +275,6 @@ public class ArtisticFiltersApp extends JFrame {
         }
     }
 
-    /** Sobel edges – threshold */
     private void applySobelDialog() {
         JPanel p = new JPanel(new GridLayout(0, 2, 6, 6));
         JSpinner threshSpin = new JSpinner(new SpinnerNumberModel(80, 0, 255, 5));
@@ -267,7 +285,6 @@ public class ArtisticFiltersApp extends JFrame {
         }
     }
 
-    /** Center crop – percentage to keep */
     private void applyCropPercentDialog() {
         JPanel p = new JPanel(new GridLayout(0, 2, 6, 6));
         JSpinner pctSpin = new JSpinner(new SpinnerNumberModel(75, 10, 99, 5));
@@ -278,7 +295,6 @@ public class ArtisticFiltersApp extends JFrame {
         }
     }
 
-    /** Crop to exact pixel dimensions */
     private void applyCropSizeDialog() {
         if (processedImage == null) { alert("Load an image first."); return; }
         int curW = processedImage.getWidth(), curH = processedImage.getHeight();
@@ -295,7 +311,6 @@ public class ArtisticFiltersApp extends JFrame {
         }
     }
 
-    /** Crop using explicit coordinates */
     private void applyCropCoordinatesDialog() {
         if (processedImage == null) { alert("Load an image first."); return; }
         int curW = processedImage.getWidth(), curH = processedImage.getHeight();
@@ -315,7 +330,6 @@ public class ArtisticFiltersApp extends JFrame {
         }
     }
 
-    /** Generic helper – show a dialog and return true if user clicked OK. */
     private boolean showParamDialog(String title, JPanel content) {
         int res = JOptionPane.showConfirmDialog(this, content, title,
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
@@ -331,9 +345,7 @@ public class ArtisticFiltersApp extends JFrame {
         if (processedImage == null) { alert("Load an image first."); return; }
         setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
         SwingWorker<BufferedImage, Void> worker = new SwingWorker<>() {
-            @Override protected BufferedImage doInBackground() {
-                return op.run(processedImage);
-            }
+            @Override protected BufferedImage doInBackground() { return op.run(processedImage); }
             @Override protected void done() {
                 try {
                     processedImage = get();
@@ -412,9 +424,7 @@ public class ArtisticFiltersApp extends JFrame {
         label.setText(null);
     }
 
-    private void setStatus(String msg) {
-        statusLabel.setText("  " + msg);
-    }
+    private void setStatus(String msg) { statusLabel.setText("  " + msg); }
 
     private void alert(String msg) {
         JOptionPane.showMessageDialog(this, msg, "Info", JOptionPane.INFORMATION_MESSAGE);
@@ -423,27 +433,64 @@ public class ArtisticFiltersApp extends JFrame {
     // ════════════════════════════════════════════════════════════════════════
     //  UI factory helpers
     // ════════════════════════════════════════════════════════════════════════
-    private JButton sideBtn(String text, ActionListener l) {
+
+    /** Teal full-width primary button – only used for Load Image */
+    private JButton primaryBtn(String text, ActionListener l) {
         JButton b = new JButton(text);
-        b.setPreferredSize(new Dimension(110, 28));
-        b.setMinimumSize(new Dimension(90, 28));
-        b.setMaximumSize(new Dimension(140, 28));
-        b.setAlignmentX(Component.CENTER_ALIGNMENT);
-        b.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        b.setMargin(new Insets(2, 6, 2, 6));
+        b.setAlignmentX(Component.LEFT_ALIGNMENT);
+        b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 38));   // ← full width
+        b.setPreferredSize(new Dimension(200, 38));
+        b.setFont(new Font("SansSerif", Font.BOLD, 13));
+        b.setForeground(Color.WHITE);                             // ← white text
+        b.setBackground(new Color(30, 120, 160));
+        b.setOpaque(true);
         b.setFocusPainted(false);
+        b.setMargin(new Insets(4, 10, 4, 10));
         b.addActionListener(l);
         return b;
     }
 
+    /** Full-width standard button used for every normal filter/action */
+    private JButton sideBtn(String text, ActionListener l) {
+        JButton b = new JButton(text);
+        b.setAlignmentX(Component.LEFT_ALIGNMENT);
+        b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        b.setPreferredSize(new Dimension(200, 30));
+        b.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        b.setForeground(Color.BLACK);
+        b.setBackground(new Color(100, 100, 110));
+        b.setOpaque(true);
+        b.setFocusPainted(false);
+        b.setMargin(new Insets(3, 8, 3, 8));
+        b.addActionListener(l);
+        return b;
+    }
+
+    /** Half-width compact button for the 2-column crop/transform grid */
     private JButton sideBtnCompact(String text, ActionListener l) {
         JButton b = new JButton(text);
-        b.setPreferredSize(new Dimension(90, 26));
-        b.setMinimumSize(new Dimension(70, 26));
-        b.setMaximumSize(new Dimension(100, 26));
         b.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        b.setMargin(new Insets(2, 4, 2, 4));
+        b.setForeground(Color.BLACK);
+        b.setBackground(new Color(100, 100, 110));
+        b.setOpaque(true);
         b.setFocusPainted(false);
+        b.setMargin(new Insets(3, 4, 3, 4));
+        b.addActionListener(l);
+        return b;
+    }
+
+    /** Standard button used inside the Artistic Effects panel */
+    private JButton artisticBtn(String text, ActionListener l) {
+        JButton b = new JButton(text);
+        b.setAlignmentX(Component.LEFT_ALIGNMENT);
+        b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        b.setPreferredSize(new Dimension(150, 30));
+        b.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        b.setForeground(Color.BLACK);
+        b.setBackground(new Color(100, 100, 110));
+        b.setOpaque(true);
+        b.setFocusPainted(false);
+        b.setMargin(new Insets(3, 8, 3, 8));
         b.addActionListener(l);
         return b;
     }
@@ -451,15 +498,23 @@ public class ArtisticFiltersApp extends JFrame {
     private JLabel sectionLabel(String text) {
         JLabel l = new JLabel(text);
         l.setFont(new Font("SansSerif", Font.BOLD, 11));
-        l.setForeground(new Color(180, 180, 200));
+        l.setForeground(Color.BLACK);
         l.setAlignmentX(Component.LEFT_ALIGNMENT);
-        l.setBorder(BorderFactory.createEmptyBorder(6, 2, 2, 2));
+        l.setBorder(BorderFactory.createEmptyBorder(10, 0, 2, 0));
         return l;
     }
 
-    private Component gap() {
-        return Box.createRigidArea(new Dimension(0, 3));
+    private JSeparator divider(Color bg) {
+        JSeparator sep = new JSeparator(SwingConstants.HORIZONTAL);
+        sep.setForeground(new Color(65, 65, 75));
+        sep.setBackground(bg);
+        sep.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        sep.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return sep;
     }
+
+    private Component gap()    { return Box.createRigidArea(new Dimension(0, 4)); }
+    private Component bigGap() { return Box.createRigidArea(new Dimension(0, 10)); }
 
     private void configSlider(JSlider s, int spacing) {
         s.setMajorTickSpacing(spacing);
@@ -472,12 +527,13 @@ public class ArtisticFiltersApp extends JFrame {
     private JPanel sliderPanel(String title, JSlider slider, Color bg) {
         JPanel p = new JPanel(new BorderLayout());
         p.setBackground(bg);
+        p.setAlignmentX(Component.LEFT_ALIGNMENT);
+        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 72));
         p.setBorder(BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(new Color(70, 70, 80), 1), title,
                 TitledBorder.LEFT, TitledBorder.TOP,
                 new Font("SansSerif", Font.PLAIN, 11), new Color(170, 170, 190)));
         p.add(slider, BorderLayout.CENTER);
-        p.setMaximumSize(new Dimension(Integer.MAX_VALUE, 70));
         return p;
     }
 
